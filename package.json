@@ -1,0 +1,1 @@
+{"description":"المصحف المصوّر — نسخة مستقلة من Smart Zikr","engines":{"node":">=18"},"name":"smart-zikr-mushaf","private":true,"scripts":{"start":"node server.js"},"version":"1.0.0"}
