@@ -224,9 +224,14 @@ Error generating stack: `+l.message+`
     var buf = "";
     var spaceBefore = false;
     function flush() {
-      if (buf) pieces.push({ t: buf, c: rule, spaceBefore: spaceBefore && pieces.length > 0 });
+      // Only consume spaceBefore when a piece is actually pushed: a rule
+      // marker right after a space (coloured first letter of the next word)
+      // flushes an empty buffer and must not swallow the word space.
+      if (buf) {
+        pieces.push({ t: buf, c: rule, spaceBefore: spaceBefore && pieces.length > 0 });
+        spaceBefore = false;
+      }
       buf = "";
-      spaceBefore = false;
     }
     for (var i = 0; i < marked.length; i++) {
       var code = marked.charCodeAt(i);
