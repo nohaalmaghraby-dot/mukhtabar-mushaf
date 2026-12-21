@@ -443,5 +443,39 @@ Error generating stack: `+l.message+`
   else start();
 })();
     </script>
-  </body>
+  <script>
+// Fix (2026-12-21): opening a surah from deep in the index kept the index
+// scroll offset, so short surahs landed at the page bottom and looked
+// unopened. Same fix already published on the shared Muse link; this copy
+// prepares it for the standalone Railway site. Opening a surah scrolls to
+// its top; returning to the index restores the index scroll position.
+(function () {
+  var indexScroll = 0;
+  function waitFor(selector, action) {
+    var tries = 0;
+    (function check() {
+      if (document.querySelector(selector)) { action(); return; }
+      if (++tries < 100) setTimeout(check, 50);
+    })();
+  }
+  document.addEventListener('click', function (event) {
+    var button = event.target.closest && event.target.closest('button');
+    if (!button) return;
+    var label = button.getAttribute('aria-label') || '';
+    if (label.indexOf('سورة ') === 0 && document.getElementById('surah-search')) {
+      indexScroll = window.scrollY || 0;
+      waitFor('button[aria-label="العودة إلى فهرس السور"]', function () {
+        window.scrollTo(0, 0);
+        setTimeout(function () { window.scrollTo(0, 0); }, 120);
+      });
+    } else if (label === 'العودة إلى فهرس السور') {
+      var restore = indexScroll;
+      waitFor('#surah-search', function () {
+        window.scrollTo(0, restore);
+      });
+    }
+  }, true);
+})();
+</script>
+</body>
 </html>
